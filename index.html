@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>iOScholar – Apple & iOS History</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg-main-dark: #050509;
+      --bg-elevated-dark: #10121b;
+      --bg-elevated-2-dark: #171a26;
+      --border-dark: #2c3245;
+      --accent-dark: #4ea3ff;
+      --accent-dark-soft: #1c86ff;
+      --text-main-dark: #f7f8ff;
+      --text-muted-dark: #a4aac5;
+      --text-soft-dark: #d4daf5;
+
+      --bg-main-light: #ffffff;
+      --bg-elevated-light: #ffffff;
+      --bg-elevated-2-light: #f3f4f7;
+      --border-light: #d0d3e0;
+      --accent-light: #0071e3;
+      --accent-light-soft: #0a84ff;
+      --text-main-light: #111118;
+      --text-muted-light: #5f5f6f;
+      --text-soft-light: #333344;
+
+      --radius-card: 1rem;
+      --transition-fast: 0.15s ease-out;
+    }
+
+    html[data-theme="dark"] {
+      --bg-main: var(--bg-main-dark);
+      --bg-elevated: var(--bg-elevated-dark);
+      --bg-elevated-2: var(--bg-elevated-2-dark);
+      --border-color: var(--border-dark);
+      --accent: var(--accent-dark);
+      --accent-strong: var(--accent-dark-soft);
+      --text-main: var(--text-main-dark);
+      --text-soft: var(--text-soft-dark);
+      --text-muted: var(--text-muted-dark);
+    }
+
+    html[data-theme="light"] {
+      --bg-main: var(--bg-main-light);
+      --bg-elevated: var(--bg-elevated-light);
+      --bg-elevated-2: var(--bg-elevated-2-light);
+      --border-color: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-strong: var(--accent-light-soft);
+      --text-main: var(--text-main-light);
+      --text-muted: var(--text-muted-light);
+      --text-soft: var(--text-soft-light);
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Arial, sans-serif;
+      line-height: 1.6;
+      background: var(--bg-main);
+      color: var(--text-main);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    p { margin-top: 0; color: var(--text-soft); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.5rem;
+      background: rgba(6, 7, 15, 0.94);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    html[data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-soft);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      transition: background var(--transition-fast), color var(--transition-fast), transform 0.1s;
+    }
+
+    .nav-links a:hover {
+      background: var(--bg-elevated-2);
+      transform: translateY(-1px);
+    }
+
+    .nav-links a.active {
+      background: var(--accent);
+      color: #000000;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-elevated-2);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      min-width: 110px;
+    }
+
+    .search-box span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .search-message {
+      position: absolute;
+      top: 120%;
+      right: 0;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-soft);
+      white-space: nowrap;
+      display: none;
+    }
+
+    .theme-toggle {
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated-2);
+      color: var(--text-soft);
+      border-radius: 999px;
+      padding: 0.25rem 0.8rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .theme-toggle-icon { font-size: 0.9rem; }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    section[id] { scroll-margin-top: 70px; }
+
+    .section-label {
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    h1, h2 { margin: 0 0 0.8rem; }
+    h1 { font-size: clamp(1.9rem, 3vw, 2.2rem); }
+    h2 { font-size: clamp(1.5rem, 2.4vw, 1.8rem); }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.7fr);
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .history-photo {
+      margin: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+    }
+
+    .history-photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .history-photo figcaption {
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .section-block {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: baseline;
+      margin-bottom: 1.3rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      max-width: 380px;
+    }
+
+    .search-hit {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      background-color: rgba(78, 163, 255, 0.12);
+      border-radius: 4px;
+    }
+
+    /* highlight of single word */
+    .search-word {
+      background: rgba(78, 163, 255, 0.4);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .founders-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-top: 2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .founders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: 1.5rem;
+      margin-top: 1.2rem;
+    }
+
+    .founder-card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-color);
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+                  transform 0.1s, background var(--transition-fast);
+      overflow: hidden;
+    }
+
+    .founder-card:hover {
+      border-color: var(--accent-strong);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .founder-card.show-bio {
+      border-color: var(--accent-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .founder-tagline {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.8rem;
+    }
+
+    .founder-name {
+      margin: 0 0 0.2rem;
+      font-size: 1.1rem;
+    }
+
+    .founder-role {
+      margin: 0 0 1.1rem;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+
+    .founder-btn {
+      align-self: flex-start;
+      border-radius: 999px;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+      margin-bottom: 0.6rem;
+    }
+
+    .founder-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      background: var(--accent-strong);
+    }
+
+    .founder-bio {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      display: none;
+    }
+
+    .founder-card.show-bio .founder-bio { display: block; }
+
+    .timeline-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .tl-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 1.5rem 1.5rem;
+      max-width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .tl-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border-color);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+
+    html[data-theme="dark"] .tl-line { background: var(--bg-elevated-2); }
+
+    .tl-year {
+      position: relative;
+      z-index: 1;
+      border-radius: 50%;
+      border: 3px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease-out, background 0.15s ease-out,
+                  border-color 0.15s ease-out, color 0.15s ease-out;
+      scroll-snap-align: center;
+    }
+
+    .tl-year span { font-size: 0.8rem; }
+    .tl-year-small { width: 32px; height: 32px; }
+
+    .tl-year:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .tl-year-active-small {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.5);
+    }
+
+    .tl-arrow {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated-2);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease-out, box-shadow 0.15s ease-out,
+                  background 0.15s ease-out, color 0.15s ease-out;
+    }
+
+    .tl-arrow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      background: var(--accent);
+      color: #000;
+    }
+
+    .tl-description {
+      margin-top: 1.2rem;
+      text-align: center;
+      color: var(--text-soft);
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 0.95rem;
+    }
+
+    #timelineFigure {
+      margin-top: 1rem;
+      max-width: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #timelineFigure img {
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+    }
+
+    #timelineFigure figcaption {
+      font-size: 0.75rem;
+      padding: 0.4rem 0.6rem;
+      text-align: center;
+    }
+
+    .ios-evo-wrapper {
+      position: relative;
+      margin-top: 1.5rem;
+      padding-bottom: 1.2rem;
+    }
+
+    .ios-evo-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      scroll-snap-type: x mandatory;
+    }
+
+    .ios-evo-track::-webkit-scrollbar { height: 6px; }
+    .ios-evo-track::-webkit-scrollbar-track { background: transparent; }
+    .ios-evo-track::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 999px;
+    }
+
+    .ios-evo-scrollbar {
+      position: relative;
+      margin-top: 0.4rem;
+      height: 3px;
+      background: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    html[data-theme="dark"] .ios-evo-scrollbar { background: var(--bg-elevated-2); }
+
+    .ios-evo-thumb {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 30%;
+      background: var(--accent);
+      opacity: 0.7;
+      pointer-events: none;
+      transition: left 0.1s linear, width 0.1s linear;
+    }
+
+    .iphone-card {
+      min-width: 260px;
+      max-width: 280px;
+      flex: 0 0 auto;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-color);
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      scroll-snap-align: center;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+
+    .iphone-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      transform: translateY(-2px);
+    }
+
+    .iphone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .iphone-name { font-weight: 600; }
+    .iphone-year { font-size: 0.85rem; color: var(--text-muted); }
+
+    .iphone-image-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      margin-top: 0.3rem;
+    }
+
+    .iphone-image-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 0.7rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .ios-structure-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 2fr);
+      gap: 2rem;
+    }
+
+    .ios-structure-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .ios-structure-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .ios-layer {
+      padding: 0.75rem 1rem;
+      border-radius: 0.8rem;
+      border: 1px solid var(--border-color);
+      background: linear-gradient(90deg, rgba(20, 24, 46, 0.96), rgba(10, 12, 26, 0.98));
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: border-color var(--transition-fast), transform 0.1s,
+                  box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+
+    html[data-theme="light"] .ios-layer {
+      background: linear-gradient(90deg, #f8f8ff, #e8e8f5);
+    }
+
+    .ios-layer:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .ios-layer.active {
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .detail-card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-card);
+      padding: 1.3rem 1.4rem;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detail-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .detail-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .detail-text { font-size: 0.95rem; color: var(--text-soft); }
+
+    .hig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+      align-items: flex-start;
+    }
+
+    .hig-card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color var(--transition-fast), transform 0.1s,
+                  box-shadow 0.15s, background var(--transition-fast);
+    }
+
+    .hig-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .hig-header {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .hig-name {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .hig-summary {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      margin-bottom: 0.4rem;
+    }
+
+    .hig-toggle {
+      border: none;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .hig-body {
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 1rem;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      transition: max-height 0.2s ease-out, padding 0.2s ease-out;
+    }
+
+    .hig-card.open .hig-body {
+      max-height: 500px;
+      padding: 0.8rem 1rem 1rem;
+    }
+
+    .hig-body ul {
+      padding-left: 1.2rem;
+      margin: 0.4rem 0 0;
+    }
+
+    @media (max-width: 900px) {
+      .two-column,
+      .ios-structure-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .nav-links { justify-content: space-between; }
+      .timeline-center { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="document.getElementById('history-section').scrollIntoView({behavior:'smooth'})">
+      <img src="LOGO.jpg" alt="iOScholar logo" class="brand-logo">
+      <span>iOScholar</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#history-section" class="active">History</a>
+      <a href="#ios-evolution-section">Evolution of iOS</a>
+      <a href="#structure-section">iOS Structure</a>
+      <a href="#hig-section">HIG</a>
+      <a href="quiz.html">Quiz</a>
+
+      <div class="search-box">
+        <span>Q</span>
+        <input type="text" id="searchInput" placeholder="Search...">
+        <div class="search-message" id="searchMessage"></div>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle">
+        <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+        <span id="themeLabel">Night</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <!-- HISTORY -->
+    <section id="history-section" aria-labelledby="history-title">
+      <div class="section-label">WHERE IT ALL BEGAN</div>
+      <div class="two-column">
+        <div>
+          <h1 id="history-title">The Garage, 1976</h1>
+          <p><strong>Los Altos, California · 1976</strong></p>
+          <p>In a quiet suburban garage, a small team of enthusiasts began assembling circuit boards by hand.</p>
+          <p>That improvised workspace became a symbol of creativity, risk‑taking, and approachable design.</p>
+        </div>
+        <div>
+          <figure class="history-photo">
+            <img src="garage-1976.jpg" alt="Early Apple engineers in the garage, 1976">
+            <figcaption>Early Apple engineers demonstrating one of their first personal computers in 1976.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- FOUNDERS -->
+      <div class="section-block" aria-labelledby="founders-title">
+        <div class="section-label">THE VISIONARIES</div>
+        <div class="founders-header-row">
+          <h2 id="founders-title">The Founders</h2>
+        </div>
+
+        <div class="founders-grid">
+          <article class="founder-card" data-founder="jobs">
+            <div class="founder-tagline">EAT · SLEEP · CODE · REPEAT</div>
+            <h3 class="founder-name">Steve Jobs</h3>
+            <p class="founder-role">Co‑founder &amp; CEO</p>
+            <button class="founder-btn" type="button">Click to learn more &gt;</button>
+            <p class="founder-bio">
+              Co‑founded Apple Computer in 1976 and helped launch products such as the Apple II, Macintosh, iPod, iPhone, and iPad.<br><br>
+              Known for strong product vision, attention to detail, and polished presentations.
+            </p>
+          </article>
+
+          <article class="founder-card" data-founder="woz">
+            <div class="founder-tagline">EAT · SLEEP · CODE · REPEAT</div>
+            <h3 class="founder-name">Steve Wozniak</h3>
+            <p class="founder-role">Co‑founder &amp; Engineer</p>
+            <button class="founder-btn" type="button">Click to learn more &gt;</button>
+            <p class="founder-bio">
+              Designed the Apple I and Apple II computers, creating efficient, affordable hardware that helped kick‑start the personal computer revolution.<br><br>
+              Celebrated for inventive engineering and minimalist board designs.
+            </p>
+          </article>
+
+          <article class="founder-card" data-founder="wayne">
+            <div class="founder-tagline">EAT · SLEEP · CODE · REPEAT</div>
+            <h3 class="founder-name">Ronald Wayne</h3>
+            <p class="founder-role">Co‑founder</p>
+            <button class="founder-btn" type="button">Click to learn more &gt;</button>
+            <p class="founder-bio">
+              Joined Jobs and Wozniak in 1976, drafted the original Apple partnership agreement, and contributed early documentation and structure.<br><br>
+              Sold his stake shortly after, but remains part of the origin story.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="section-block" aria-labelledby="timeline-title">
+        <div class="section-label">JOURNEY THROUGH TIME</div>
+        <div class="section-header-row">
+          <h2 id="timeline-title">Interactive Timeline</h2>
+        </div>
+
+        <div class="timeline-center">
+          <button class="tl-arrow" id="timelinePrev" aria-label="Previous year">&lt;</button>
+
+          <div class="tl-track">
+            <div class="tl-line"></div>
+            <button class="tl-year tl-year-small" data-index="0"><span>1976</span></button>
+            <button class="tl-year tl-year-small" data-index="1"><span>1977</span></button>
+            <button class="tl-year tl-year-small" data-index="2"><span>1984</span></button>
+            <button class="tl-year tl-year-small" data-index="3"><span>1997</span></button>
+            <button class="tl-year tl-year-small" data-index="4"><span>2001</span></button>
+            <button class="tl-year tl-year-small" data-index="5"><span>2007</span></button>
+            <button class="tl-year tl-year-small" data-index="6"><span>2010</span></button>
+            <button class="tl-year tl-year-small" data-index="7"><span>2015</span></button>
+            <button class="tl-year tl-year-small" data-index="8"><span>2020</span></button>
+          </div>
+
+          <button class="tl-arrow" id="timelineNext" aria-label="Next year">&gt;</button>
+        </div>
+
+        <div class="tl-description" id="timelineDescription">
+          1984 – Apple introduces the Macintosh, bringing a graphical user interface and mouse to a wider audience.
+        </div>
+        <figure class="history-photo" id="timelineFigure">
+          <img src="1984.jpg" alt="Apple milestone 1984" id="timelineImage">
+          <figcaption id="timelineCaption">The first Macintosh shown to the world in 1984.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- EVOLUTION OF iOS -->
+    <section id="ios-evolution-section" class="section-block" aria-labelledby="iphone-evo-title">
+      <div class="section-label">EVOLUTION OF IOS</div>
+      <div class="section-header-row">
+        <div>
+          <h2 id="iphone-evo-title">Evolution of iOS</h2>
+          <div class="section-subtitle">
+            Scroll horizontally to see the iOS versions that introduced the biggest visual and feature changes.
+          </div>
+        </div>
+      </div>
+
+      <div class="ios-evo-wrapper">
+        <div class="ios-evo-track" id="iosEvoTrack">
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iPhone OS 1</div>
+              <div class="iphone-year">2007</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="iphone-os1-original-iphone.jpg" alt="Original iPhone running iPhone OS 1">
+            </div>
+            <p>Launched with the first iPhone and defined the multi‑touch home screen with core apps like Phone, Mail, and Safari.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iPhone OS 2</div>
+              <div class="iphone-year">2008</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="iphone-os2-app-store.jpg" alt="Home screen showing the early App Store in iPhone OS 2">
+            </div>
+            <p>Introduced the App Store and allowed third‑party apps, creating the modern mobile app ecosystem.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 4</div>
+              <div class="iphone-year">2010</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios4-home-screen.jpg" alt="iOS 4 home screen with folders">
+            </div>
+            <p>Rebranded the system to “iOS” and added multitasking and app folders for better productivity.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 7</div>
+              <div class="iphone-year">2013</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios7-redesign.jpg" alt="Flat iOS 7 home screen with new design">
+            </div>
+            <p>Delivered a complete visual overhaul with flat icons, bright colors, and new motion effects.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 8</div>
+              <div class="iphone-year">2014</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios8-features.jpg" alt="iOS 8 home screen and features">
+            </div>
+            <p>Opened iOS to extensions and third‑party keyboards, and introduced Health and Family Sharing.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 9</div>
+              <div class="iphone-year">2015</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios9-multitasking.jpg" alt="iOS 9 multitasking view on iPad">
+            </div>
+            <p>Focused on performance and battery life while adding advanced iPad multitasking and Proactive suggestions.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 11</div>
+              <div class="iphone-year">2017</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios11-ipad-dock.jpg" alt="iOS 11 Dock and Files app on iPad">
+            </div>
+            <p>Brought a new Dock, Files app, and drag‑and‑drop to iPad, and introduced ARKit for augmented reality apps.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 14</div>
+              <div class="iphone-year">2020</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios14-home-widgets.jpg" alt="iOS 14 home screen widgets and App Library">
+            </div>
+            <p>Introduced Home Screen widgets and the App Library, changing how apps are organized on iPhone.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 16</div>
+              <div class="iphone-year">2022</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios16-lock-screen.jpg" alt="Customizable iOS 16 lock screen with widgets">
+            </div>
+            <p>Redesigned the Lock Screen with customizable fonts, widgets, and layered photos, and enhanced Messages features.</p>
+          </article>
+
+          <article class="iphone-card">
+            <div class="iphone-header">
+              <div class="iphone-name">iOS 17</div>
+              <div class="iphone-year">2023</div>
+            </div>
+            <div class="iphone-image-grid">
+              <img src="ios17-contact-poster.jpg" alt="iOS 17 Contact Poster on iPhone screen">
+            </div>
+            <p>Introduced Contact Posters, Live Voicemail, StandBy mode, and interactive widgets to make iPhone more personal and glanceable.</p>
+          </article>
+        </div>
+
+        <div class="ios-evo-scrollbar">
+          <div class="ios-evo-thumb" id="iosEvoThumb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- iOS STRUCTURE -->
+    <section id="structure-section" class="section-block" aria-labelledby="structure-title">
+      <div class="section-label">SYSTEM ARCHITECTURE</div>
+      <div class="section-header-row">
+        <div>
+          <h2 id="structure-title">Structure of iOS System</h2>
+          <div class="section-subtitle">Hover over a layer to see its role in the stack.</div>
+        </div>
+      </div>
+
+      <div class="ios-structure-layout">
+        <div>
+          <div class="ios-structure-label-row">
+            <span>Higher Level</span>
+            <span>Lower Level</span>
+          </div>
+          <div class="ios-structure-stack">
+            <div class="ios-layer" data-layer="cocoa">Cocoa Touch</div>
+            <div class="ios-layer" data-layer="media">Media</div>
+            <div class="ios-layer" data-layer="core-services">Core Services</div>
+            <div class="ios-layer active" data-layer="core-os">Core OS</div>
+          </div>
+        </div>
+
+        <div class="detail-card" id="layerDetail">
+          <div class="detail-label" id="layerTitle">Core OS</div>
+          <div class="detail-title">Key Components</div>
+          <div class="detail-text" id="layerText">
+            The lowest level layer, providing fundamental operating system services.<br><br>
+            <strong>Key components:</strong><br>
+            • Darwin kernel (XNU)<br>
+            • Mach microkernel<br>
+            • BSD userland and file system<br>
+            • Security and hardware services
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIG -->
+    <section id="hig-section" class="section-block" aria-labelledby="hig-title">
+      <div class="section-label">APPLE'S DESIGN PHILOSOPHY</div>
+      <div class="section-header-row">
+        <div>
+          <h2 id="hig-title">Human Interface Guidelines</h2>
+        </div>
+      </div>
+
+      <div class="hig-grid">
+        <article class="hig-card">
+          <header class="hig-header">
+            <div class="hig-name">Clarity</div>
+            <div class="hig-summary">
+              Interfaces emphasize legibility, precise icons, and clear hierarchy.
+            </div>
+            <button class="hig-toggle">View details</button>
+          </header>
+          <div class="hig-body">
+            <p>Text stays readable at different sizes and icons are simple, recognizable, and aligned with their purpose.</p>
+            <ul>
+              <li>Use system fonts and keep sufficient contrast.</li>
+              <li>Avoid busy backgrounds behind important content.</li>
+              <li>Rely on familiar iconography for common actions.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="hig-card">
+          <header class="hig-header">
+            <div class="hig-name">Deference</div>
+            <div class="hig-summary">
+              Content takes priority, while chrome stays subtle.
+            </div>
+            <button class="hig-toggle">View details</button>
+          </header>
+          <div class="hig-body">
+            <p>Layouts use depth, translucency, and motion to support content instead of competing with it.</p>
+            <ul>
+              <li>Reduce heavy borders and decorative elements.</li>
+              <li>Use motion to guide attention, not to distract.</li>
+              <li>Ensure controls are present but visually quiet.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="hig-card">
+          <header class="hig-header">
+            <div class="hig-name">Depth</div>
+            <div class="hig-summary">
+              Layers and motion explain relationships between views.
+            </div>
+            <button class="hig-toggle">View details</button>
+          </header>
+          <div class="hig-body">
+            <p>Thoughtful elevation, shadows, and transitions show what is active and how screens connect.</p>
+            <ul>
+              <li>Use consistent animations for similar transitions.</li>
+              <li>Elevate primary content above supporting elements.</li>
+              <li>Provide clear entry and exit animations for modals.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="hig-card">
+          <header class="hig-header">
+            <div class="hig-name">Direct Manipulation</div>
+            <div class="hig-summary">
+              People interact directly with on‑screen content.
+            </div>
+            <button class="hig-toggle">View details</button>
+          </header>
+          <div class="hig-body">
+            <p>Gestures like tap, drag, pinch, and swipe make the interface feel physical and responsive.</p>
+            <ul>
+              <li>Connect gestures to visible content changes.</li>
+              <li>Provide immediate feedback on touch.</li>
+              <li>Keep gesture behavior predictable.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="hig-card">
+          <header class="hig-header">
+            <div class="hig-name">Consistency</div>
+            <div class="hig-summary">
+              Familiar patterns make apps easier to learn.
+            </div>
+            <button class="hig-toggle">View details</button>
+          </header>
+          <div class="hig-body">
+            <p>Using standard controls and terminology lets people transfer knowledge from other apps.</p>
+            <ul>
+              <li>Reuse platform components when they fit.</li>
+              <li>Keep labels and icons consistent.</li>
+              <li>Align similar flows with the same patterns.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="hig-card">
+          <header class="hig-header">
+            <div class="hig-name">Feedback</div>
+            <div class="hig-summary">
+              The system responds clearly to every action.
+            </div>
+            <button class="hig-toggle">View details</button>
+          </header>
+          <div class="hig-body">
+            <p>Visual changes, sounds, and haptics confirm actions and show progress.</p>
+            <ul>
+              <li>Show progress for longer operations.</li>
+              <li>Use subtle animation or color for quick feedback.</li>
+              <li>Provide clear error and success messages.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle
+    (function () {
+      const html = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const icon = document.getElementById("themeIcon");
+      const label = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        html.setAttribute("data-theme", theme);
+        if (theme === "light") { icon.textContent = "☀️"; label.textContent = "Day"; }
+        else { icon.textContent = "🌙"; label.textContent = "Night"; }
+      }
+
+      const saved = localStorage.getItem("ioscholars-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+
+      toggle.addEventListener("click", () => {
+        const current = html.getAttribute("data-theme") || "dark";
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        localStorage.setItem("ioscholars-theme", next);
+      });
+    })();
+
+    // SEARCH: highlight each exact word + cycle through matches
+    (function () {
+      const input = document.getElementById("searchInput");
+      const msg = document.getElementById("searchMessage");
+
+      let currentQuery = "";
+      let wordSpans = [];
+      let currentIndex = -1;
+
+      function showMessage(text, ok) {
+        msg.textContent = text;
+        msg.style.display = "inline-block";
+        msg.style.color = ok ? "#2ecc71" : "#ff4d4f";
+        clearTimeout(msg._timer);
+        msg._timer = setTimeout(() => { msg.style.display = "none"; }, 2500);
+      }
+
+      function clearWordHighlights(root = document) {
+        const spans = root.querySelectorAll("span.search-word");
+        spans.forEach(span => {
+          const textNode = document.createTextNode(span.textContent);
+          span.replaceWith(textNode);
+        });
+      }
+
+      function clearElementHighlights() {
+        document.querySelectorAll(".search-hit")
+          .forEach(el => el.classList.remove("search-hit"));
+      }
+
+      function highlightWordInElement(el, wordRegex) {
+        for (const node of Array.from(el.childNodes)) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            if (!wordRegex.test(text)) continue;
+
+            const frag = document.createDocumentFragment();
+            let lastIndex = 0;
+            text.replace(wordRegex, (match, offset) => {
+              if (offset > lastIndex) {
+                frag.appendChild(document.createTextNode(text.slice(lastIndex, offset)));
+              }
+              const span = document.createElement("span");
+              span.className = "search-word";
+              span.textContent = match;
+              frag.appendChild(span);
+              lastIndex = offset + match.length;
+              return match;
+            });
+            if (lastIndex < text.length) {
+              frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+            }
+            node.replaceWith(frag);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            highlightWordInElement(node, wordRegex);
+          }
+        }
+      }
+
+      function findAndHighlightAll(query) {
+        clearWordHighlights();
+        clearElementHighlights();
+
+        const wordRegex = new RegExp(
+          "\\b" + query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b",
+          "gi"
+        );
+
+        const containers = Array.from(
+          document.querySelectorAll(
+            "h1, h2, h3, p, li, figcaption, .iphone-card, .detail-text"
+          )
+        );
+
+        containers.forEach(el => {
+          if (el.closest("header.topbar")) return;
+          if (!wordRegex.test(el.textContent)) return;
+          wordRegex.lastIndex = 0;
+          highlightWordInElement(el, wordRegex);
+        });
+
+        wordSpans = Array.from(document.querySelectorAll("span.search-word"));
+        currentIndex = -1;
+      }
+
+      function goToSpan(index) {
+        clearElementHighlights();
+        const span = wordSpans[index];
+        if (!span) return;
+        const container =
+          span.closest("p, h1, h2, h3, li, figcaption, .iphone-card, .detail-text") || span;
+
+        container.classList.add("search-hit");
+        span.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "nearest"
+        });
+      }
+
+      input.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+
+        const query = this.value.trim();
+        if (!query) {
+          clearWordHighlights();
+          clearElementHighlights();
+          msg.style.display = "none";
+          currentQuery = "";
+          wordSpans = [];
+          currentIndex = -1;
+          return;
+        }
+
+        if (query.toLowerCase() !== currentQuery.toLowerCase()) {
+          currentQuery = query;
+          findAndHighlightAll(query);
+        }
+
+        if (wordSpans.length === 0) {
+          showMessage('Nothing found for "' + query + '"', false);
+          return;
+        }
+
+        currentIndex = (currentIndex + 1) % wordSpans.length;
+        goToSpan(currentIndex);
+        showMessage(
+          'Found "' + query + '" ' + (currentIndex + 1) + " / " + wordSpans.length,
+          true
+        );
+      });
+    })();
+
+    // Founders toggles
+    (function () {
+      const cards = document.querySelectorAll(".founder-card");
+      cards.forEach(card => {
+        const btn = card.querySelector(".founder-btn");
+        if (!btn) return;
+
+        function toggleSelf() { card.classList.toggle("show-bio"); }
+
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          toggleSelf();
+        });
+
+        card.addEventListener("click", e => {
+          if (e.target.closest(".founder-btn")) return;
+          toggleSelf();
+        });
+      });
+    })();
+
+    // Timeline
+    (function () {
+      const years = [
+        { year: 1976, text: "Apple Computer Company is founded in a Los Altos garage.", img: "1976.jpg", caption: "The original Apple team in 1976." },
+        { year: 1977, text: "Apple II becomes a successful mass‑produced microcomputer.", img: "1977.jpg", caption: "Apple II systems on display." },
+        { year: 1984, text: "Apple introduces the Macintosh with a graphical user interface.", img: "1984.jpg", caption: "The first Macintosh in 1984." },
+        { year: 1997, text: "Steve Jobs returns to Apple, beginning a major turnaround.", img: "1997.jpg", caption: "Jobs returns to Apple." },
+        { year: 2001, text: "iPod and iTunes expand Apple into digital music.", img: "2001.jpg", caption: "Original iPod in 2001." },
+        { year: 2007, text: "iPhone launches, redefining the smartphone.", img: "2007.jpg", caption: "iPhone announcement in 2007." },
+        { year: 2010, text: "iPad introduces a modern tablet category.", img: "2010.jpg", caption: "First iPad in 2010." },
+        { year: 2015, text: "Apple Watch brings iOS to the wrist.", img: "2015.jpg", caption: "Apple Watch in 2015." },
+        { year: 2020, text: "Apple silicon Macs mark a new architecture era.", img: "2020.jpg", caption: "Apple silicon era begins." }
+      ];
+      const fallbackImage = "default-timeline.jpg";
+      let currentIndex = 2;
+
+      const dots = Array.from(document.querySelectorAll(".tl-year-small"));
+      const descEl = document.getElementById("timelineDescription");
+      const imgEl = document.getElementById("timelineImage");
+      const capEl = document.getElementById("timelineCaption");
+      const prev = document.getElementById("timelinePrev");
+      const next = document.getElementById("timelineNext");
+
+      function clamp(i) { return (i + years.length) % years.length; }
+
+      function render() {
+        currentIndex = clamp(currentIndex);
+        const item = years[currentIndex];
+        descEl.textContent = item.year + " – " + item.text;
+        const src = item.img && item.img.trim() ? item.img : fallbackImage;
+        imgEl.src = src;
+        imgEl.alt = "Apple milestone " + item.year;
+        capEl.textContent = item.caption;
+        dots.forEach((btn, idx) => {
+          const span = btn.querySelector("span");
+          if (span && years[idx]) span.textContent = years[idx].year;
+          btn.classList.toggle("tl-year-active-small", idx === currentIndex);
+        });
+      }
+
+      dots.forEach((btn, idx) => btn.addEventListener("click", () => { currentIndex = idx; render(); }));
+      prev.addEventListener("click", () => { currentIndex--; render(); });
+      next.addEventListener("click", () => { currentIndex++; render(); });
+      render();
+    })();
+
+    // iOS Evolution scrollbar thumb
+    (function () {
+      const track = document.getElementById("iosEvoTrack");
+      const thumb = document.getElementById("iosEvoThumb");
+      if (!track || !thumb) return;
+
+      function updateThumb() {
+        const totalScrollable = track.scrollWidth - track.clientWidth;
+        if (totalScrollable <= 0) {
+          thumb.style.width = "100%";
+          thumb.style.left = "0";
+          return;
+        }
+        const visibleRatio = track.clientWidth / track.scrollWidth;
+        const thumbWidth = Math.max(visibleRatio * 100, 15);
+        const scrollRatio = track.scrollLeft / totalScrollable;
+        const maxLeft = 100 - thumbWidth;
+        thumb.style.width = thumbWidth + "%";
+        thumb.style.left = (scrollRatio * maxLeft) + "%";
+      }
+
+      track.addEventListener("scroll", updateThumb);
+      window.addEventListener("resize", updateThumb);
+      updateThumb();
+    })();
+
+    // iOS Structure layers
+    (function () {
+      const layers = {
+        "core-os": {
+          title: "Core OS",
+          text:
+            "The lowest level layer, providing fundamental operating system services.<br><br>" +
+            "<strong>Key components:</strong><br>" +
+            "• Darwin kernel (XNU)<br>" +
+            "• Mach microkernel<br>" +
+            "• BSD userland and file system<br>" +
+            "• Security and hardware services"
+        },
+        "core-services": {
+          title: "Core Services",
+          text:
+            "Provides essential system services that higher layers rely on.<br><br>" +
+            "<strong>Examples:</strong><br>" +
+            "• Foundation and Core Foundation<br>" +
+            "• Networking and sockets APIs<br>" +
+            "• iCloud and data storage frameworks"
+        },
+        "media": {
+          title: "Media",
+          text:
+            "Enables audio, video, graphics, and animation in applications.<br><br>" +
+            "<strong>Examples:</strong><br>" +
+            "• AVFoundation and Core Audio<br>" +
+            "• Core Animation<br>" +
+            "• Metal and graphics frameworks"
+        },
+        "cocoa": {
+          title: "Cocoa Touch",
+          text:
+            "Topmost layer focused on user interfaces and app behavior.<br><br>" +
+            "<strong>Examples:</strong><br>" +
+            "• UIKit and SwiftUI<br>" +
+            "• Controls, navigation, and gestures<br>" +
+            "• View controllers and app lifecycle"
+        }
+      };
+
+      const buttons = document.querySelectorAll(".ios-layer");
+      const titleEl = document.getElementById("layerTitle");
+      const textEl = document.getElementById("layerText");
+
+      function activate(btn) {
+        const id = btn.getAttribute("data-layer");
+        const l = layers[id];
+        if (!l) return;
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        titleEl.textContent = l.title;
+        textEl.innerHTML = l.text;
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener("mouseenter", () => activate(btn));
+        btn.addEventListener("click", () => activate(btn));
+      });
+    })();
+
+    // HIG toggles
+    (function () {
+      const cards = document.querySelectorAll("#hig-section .hig-card");
+      cards.forEach(card => {
+        const btn = card.querySelector(".hig-toggle");
+        if (!btn) return;
+
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const isOpen = card.classList.contains("open");
+          cards.forEach(c => c.classList.remove("open"));
+          if (!isOpen) card.classList.add("open");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

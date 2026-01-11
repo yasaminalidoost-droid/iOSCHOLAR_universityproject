@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>iOScholar – Knowledge Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      background: #0b0b10;
+      color: #f5f5f7;
+      line-height: 1.6;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      background: #111118;
+      border-bottom: 1px solid #1f1f2a;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #d0d0e0;
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .nav-links a.active {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #181822;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f5f5f7;
+      font-size: 0.9rem;
+      min-width: 110px;
+    }
+
+    .search-box span {
+      font-size: 0.8rem;
+      color: #8b8b9a;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .section-label {
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      color: #9b9bb0;
+      margin-bottom: 0.4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.8rem, 3vw, 2.2rem);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #b0b0c5;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-card {
+      flex: 1 1 130px;
+      background: #151521;
+      border-radius: 0.8rem;
+      border: 1px solid #25253a;
+      padding: 0.7rem 0.9rem;
+    }
+
+    .meta-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9b9bb0;
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-value {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .quiz-card {
+      background: #151521;
+      border-radius: 1rem;
+      border: 1px solid #25253a;
+      padding: 1.2rem 1.4rem;
+    }
+
+    .question-count {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9b9bb0;
+      margin-bottom: 0.4rem;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 0.7rem;
+      border: 1px solid #25253a;
+      background: #181822;
+      color: #f5f5f7;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .option-btn:hover {
+      border-color: #ffffff;
+      background: #202033;
+      transform: translateY(-1px);
+    }
+
+    .option-btn.correct {
+      border-color: #2ecc71;
+      background: #163321;
+    }
+
+    .option-btn.incorrect {
+      border-color: #e74c3c;
+      background: #361818;
+    }
+
+    .answer-feedback {
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+      color: #d0d0e5;
+    }
+
+    .answer-feedback span.correct-label {
+      color: #2ecc71;
+      font-weight: 600;
+    }
+
+    .answer-feedback span.incorrect-label {
+      color: #e74c3c;
+      font-weight: 600;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: #b0b0c5;
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: #ffffff;
+      color: #000000;
+      transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .heart {
+      font-size: 1.2rem;
+    }
+
+    .results-card {
+      background: #151521;
+      border-radius: 1rem;
+      border: 1px solid #25253a;
+      padding: 1.2rem 1.4rem;
+      text-align: left;
+    }
+
+    .results-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .results-subtitle {
+      font-size: 0.95rem;
+      color: #b0b0c5;
+      margin-bottom: 1rem;
+    }
+
+    .results-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .results-pill {
+      background: #181822;
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" onclick="window.location.href='index.html'">
+    <img src="LOGO.jpg" alt="iOScholar logo" class="brand-logo">
+    <span>iOScholar</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html">History</a>
+    <a href="index.html">iOS Evolution</a>
+    <a href="index.html">iOS Structure</a>
+    <a href="quiz.html" class="active">Quiz</a>
+    <div class="search-box">
+      <span>Q</span>
+      <input type="text" placeholder="Search...">
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="section-label">Knowledge Quiz</div>
+  <h1>Test your knowledge about Apple and iOS history</h1>
+  <p class="subtitle">
+    Quizzes <span id="quizCount">1</span>
+  </p>
+
+  <div class="quiz-meta">
+    <div class="meta-card">
+      <div class="meta-label">Question</div>
+      <div class="meta-value" id="questionCounter">1 of 10</div>
+    </div>
+    <div class="meta-card">
+      <div class="meta-label">Best Score</div>
+      <div class="meta-value" id="bestScore">0/10</div>
+    </div>
+    <div class="meta-card">
+      <div class="meta-label">Total Points</div>
+      <div class="meta-value" id="totalPoints">0</div>
+    </div>
+    <div class="meta-card">
+      <div class="meta-label">Score</div>
+      <div class="meta-value" id="currentScore">0</div>
+    </div>
+  </div>
+
+  <div id="quizContainer">
+    <!-- Question card inserted by JS -->
+  </div>
+</main>
+
+<script>
+  // Questions matched to your site content
+  const questions = [
+    {
+      text: "Where did Apple’s early computer work famously begin?",
+      options: [
+        "A Cupertino office park",
+        "A Los Altos garage",
+        "A San Francisco lab",
+        "A Palo Alto university lab"
+      ],
+      answer: 1
+    },
+    {
+      text: "Which statement best describes Steve Jobs’ role in Apple?",
+      options: [
+        "Lead hardware engineer for the Apple II",
+        "Co‑founder and CEO who drove product vision and launches",
+        "Creator of the Apple Watch only",
+        "Original designer of the Mac OS X kernel"
+      ],
+      answer: 1
+    },
+    {
+      text: "Which founder designed the Apple I and Apple II hardware?",
+      options: [
+        "Steve Jobs",
+        "Steve Wozniak",
+        "Ronald Wayne",
+        "Tim Cook"
+      ],
+      answer: 1
+    },
+    {
+      text: "Which co‑founder drafted the original partnership agreement and left early?",
+      options: [
+        "Phil Schiller",
+        "Jony Ive",
+        "Ronald Wayne",
+        "Craig Federighi"
+      ],
+      answer: 2
+    },
+    {
+      text: "Which iPhone software name was used before “iOS”?",
+      options: [
+        "Mac OS",
+        "iPhone OS",
+        "watchOS",
+        "Darwin OS"
+      ],
+      answer: 1
+    },
+    {
+      text: "Which version introduced the App Store and opened iPhone to third‑party apps?",
+      options: [
+        "iPhone OS 1",
+        "iPhone OS 2",
+        "iOS 4",
+        "iOS 7"
+      ],
+      answer: 1
+    },
+    {
+      text: "Which iOS version brought the major flat visual redesign with new icons and Control Center?",
+      options: [
+        "iOS 7",
+        "iOS 9",
+        "iOS 11",
+        "iOS 14"
+      ],
+      answer: 0
+    },
+    {
+      text: "Which layer of the iOS system focuses on user interfaces, controls, and app behavior?",
+      options: [
+        "Core OS",
+        "Core Services",
+        "Media",
+        "Cocoa Touch"
+      ],
+      answer: 3
+    },
+    {
+      text: "In Apple’s Human Interface Guidelines, which principle focuses on legible text and clear hierarchy?",
+      options: [
+        "Depth",
+        "Clarity",
+        "Feedback",
+        "Consistency"
+      ],
+      answer: 1
+    },
+    {
+      text: "Which HIG principle is about the system clearly responding to each user action?",
+      options: [
+        "Feedback",
+        "Deference",
+        "Direct Manipulation",
+        "Clarity"
+      ],
+      answer: 0
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let bestScore = 0;
+  let totalPoints = 0;
+  let quizzesCompleted = 0;
+  let hasAnsweredCurrent = false;
+
+  const quizContainer = document.getElementById("quizContainer");
+  const questionCounterEl = document.getElementById("questionCounter");
+  const bestScoreEl = document.getElementById("bestScore");
+  const totalPointsEl = document.getElementById("totalPoints");
+  const currentScoreEl = document.getElementById("currentScore");
+  const quizCountEl = document.getElementById("quizCount");
+
+  function renderQuestion() {
+    const q = questions[current];
+    questionCounterEl.textContent = (current + 1) + " of " + questions.length;
+    currentScoreEl.textContent = score.toString();
+    hasAnsweredCurrent = false;
+
+    let html = '<div class="quiz-card">';
+    html += '<div class="question-count">Question ' + (current + 1) + ' of ' + questions.length + '</div>';
+    html += '<div class="question-text">' + q.text + '</div>';
+    html += '<div class="options">';
+    q.options.forEach((opt, index) => {
+      html += '<button class="option-btn" data-index="' + index + '">' + opt + '</button>';
+    });
+    html += '</div>';
+    html += '<div class="answer-feedback" id="answerFeedback"></div>';
+    html += '<div class="quiz-footer">';
+    html += '<div class="score-label">Score: ' + score + '</div>';
+    html += '<div>';
+    html += '<span class="heart">♡</span> ';
+    html += '<button class="primary-btn" id="nextBtn" disabled>Next Question &gt;</button>';
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
+
+    quizContainer.innerHTML = html;
+
+    const optionButtons = quizContainer.querySelectorAll(".option-btn");
+    const feedbackEl = document.getElementById("answerFeedback");
+    const nextBtn = document.getElementById("nextBtn");
+
+    optionButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (hasAnsweredCurrent) return; // only first click counts
+
+        const selectedIndex = parseInt(btn.getAttribute("data-index"), 10);
+        const correctIndex = questions[current].answer;
+        hasAnsweredCurrent = true;
+
+        // style all options according to correctness
+        optionButtons.forEach((b, i) => {
+          if (i === correctIndex) {
+            b.classList.add("correct");
+          } else if (i === selectedIndex && i !== correctIndex) {
+            b.classList.add("incorrect");
+          }
+          b.disabled = true;
+        });
+
+        if (selectedIndex === correctIndex) {
+          score++;
+          feedbackEl.innerHTML =
+            '<span class="correct-label">Correct!</span> ' +
+            'Good job, that matches what you saw on the content page.';
+        } else {
+          feedbackEl.innerHTML =
+            '<span class="incorrect-label">Not quite.</span> ' +
+            'The right answer is: <strong>' + q.options[correctIndex] + '</strong>.';
+        }
+
+        currentScoreEl.textContent = score.toString();
+        nextBtn.disabled = false;
+      });
+    });
+
+    nextBtn.addEventListener("click", handleNext);
+  }
+
+  function handleNext() {
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }
+
+  function finishQuiz() {
+    totalPoints += score;
+    if (score > bestScore) {
+      bestScore = score;
+    }
+    quizzesCompleted++;
+
+    bestScoreEl.textContent = bestScore + "/" + questions.length;
+    totalPointsEl.textContent = totalPoints.toString();
+    currentScoreEl.textContent = score.toString();
+    quizCountEl.textContent = quizzesCompleted.toString();
+
+    let html = '<div class="results-card">';
+    html += '<div class="results-title">Quiz Complete!</div>';
+    html += '<div class="results-subtitle">You’ve completed the Apple & iOS knowledge quiz.</div>';
+    html += '<div class="results-row">';
+    html += '<span class="results-pill">Score: ' + score + '/' + questions.length + '</span>';
+    html += '<span class="results-pill">Best Score: ' + bestScore + '/' + questions.length + '</span>';
+    html += '<span class="results-pill">Total Points: ' + totalPoints + '</span>';
+    html += '</div>';
+    html += '<div class="results-actions">';
+    html += '<button class="primary-btn" id="tryAgainBtn">Try Again</button>';
+    html += '<button class="primary-btn" onclick="window.location.href=\'index.html\'">Back to Content</button>';
+    html += '</div>';
+    html += '</div>';
+
+    quizContainer.innerHTML = html;
+
+    document.getElementById("tryAgainBtn").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      renderQuestion();
+    });
+  }
+
+  // Initial render
+  renderQuestion();
+</script>
+</body>
+</html>
